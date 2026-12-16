@@ -1,10 +1,13 @@
 require("dotenv").config();
 const express = require("express");
+const cors = require("cors");
 const sequelize = require("./db");
 const { Artisan, Specialite, Categorie } = require("./models");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(cors({ origin: "http://localhost:5173" }));
 
 app.get("/", (req, res) => {
   res.json({ message: "API Trouve ton artisan en ligne" });
@@ -25,15 +28,6 @@ app.get("/artisans", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Serveur lancé sur http://localhost:${PORT}`);
-});
-
-sequelize
-  .authenticate()
-  .then(() => console.log("Connexion MySQL réussie"))
-  .catch((err) => console.error("Erreur MySQL :", err.message));
-
 app.get("/artisans/:id", async (req, res) => {
   try {
     const artisan = await Artisan.findByPk(req.params.id, {
@@ -50,3 +44,12 @@ app.get("/artisans/:id", async (req, res) => {
     res.status(500).json({ erreur: "Impossible de récupérer cet artisan" });
   }
 });
+
+app.listen(PORT, () => {
+  console.log(`Serveur lancé sur http://localhost:${PORT}`);
+});
+
+sequelize
+  .authenticate()
+  .then(() => console.log("Connexion MySQL réussie"))
+  .catch((err) => console.error("Erreur MySQL :", err.message));
