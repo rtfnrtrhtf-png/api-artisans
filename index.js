@@ -28,6 +28,24 @@ app.get("/artisans", async (req, res) => {
   }
 });
 
+app.get("/artisans/top", async (req, res) => {
+  try {
+    const artisans = await Artisan.findAll({
+      where: { top: true },
+      include: {
+        model: Specialite,
+        include: { model: Categorie },
+      },
+      limit: 3,
+    });
+    res.json(artisans);
+  } catch (err) {
+    res
+      .status(500)
+      .json({ erreur: "Impossible de récupérer les artisans du mois" });
+  }
+});
+
 app.get("/artisans/:id", async (req, res) => {
   try {
     const artisan = await Artisan.findByPk(req.params.id, {
