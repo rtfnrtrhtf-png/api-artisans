@@ -7,7 +7,11 @@ const { Artisan, Specialite, Categorie } = require("./models");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors({ origin: "http://localhost:5173" }));
+const originesAutorisees = [
+  "http://localhost:5173",
+  process.env.SITE_URL,
+].filter(Boolean);
+app.use(cors({ origin: originesAutorisees }));
 
 app.get("/", (req, res) => {
   res.json({ message: "API Trouve ton artisan en ligne" });

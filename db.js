@@ -1,5 +1,9 @@
 const { Sequelize } = require("sequelize");
+const fs = require("fs");
+const path = require("path");
 require("dotenv").config();
+
+const sslActif = process.env.DB_SSL === "true";
 
 const sequelize = new Sequelize(
   process.env.DB_NAME,
@@ -9,9 +13,14 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST || "localhost",
     port: process.env.DB_PORT || 3306,
     dialect: "mysql",
-    dialectOptions: {
-      allowPublicKeyRetrieval: true,
-    },
+    dialectOptions: sslActif
+      ? {
+          ssl: {
+            ca: fs.readFileSync(path.join(__dirname, "ca.pem")),
+            rejectUnauthorized: true,
+          },
+        }
+      : { allowPublicKeyRetrieval: true },
   },
 );
 
